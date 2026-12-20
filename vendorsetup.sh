@@ -15,3 +15,4 @@
 #
 
 add_lunch_combo omni_a2corelte-eng
+export PITCHBLACK_BUILD=1
