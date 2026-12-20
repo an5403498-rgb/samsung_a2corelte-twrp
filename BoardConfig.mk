@@ -124,7 +124,7 @@ TW_EXTERNAL_STORAGE_MOUNT_POINT := "external_sd"
 
 # ---------------------- PITCHBLACK SETTINGS ----------------------
 PB_THEME := dark
-PB_MAINTAINER := (tulis nama kamu di sini)
+PB_MAINTAINER := Aditya
 PB_DEVICE := Samsung A2 Core
 PB_RESOLUTION := portrait_hdpi
 
