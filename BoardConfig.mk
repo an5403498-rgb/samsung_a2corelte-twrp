@@ -122,3 +122,8 @@ TW_INTERNAL_STORAGE_MOUNT_POINT := "sdcard"
 TW_EXTERNAL_STORAGE_PATH := "/external_sd"
 TW_EXTERNAL_STORAGE_MOUNT_POINT := "external_sd"
 
+# ---------------------- PITCHBLACK SETTINGS ----------------------
+PB_THEME := dark
+PB_MAINTAINER := (tulis nama kamu di sini)
+PB_DEVICE := Samsung A2 Core
+PB_RESOLUTION := portrait_hdpi
