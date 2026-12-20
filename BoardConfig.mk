@@ -127,3 +127,10 @@ PB_THEME := dark
 PB_MAINTAINER := (tulis nama kamu di sini)
 PB_DEVICE := Samsung A2 Core
 PB_RESOLUTION := portrait_hdpi
+
+# SHRP
+SHRP_MAINTAINER := nama_kamu
+SHRP_DEVICE_CODE := a2corelte
+SHRP_REC := recovery
+SHRP_REC_TYPE := Treble
+SHRP_DARK := true
