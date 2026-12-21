@@ -113,13 +113,9 @@ jobs:
 
     - name: Clone OrangeFox Vendor
       run: |
-        echo "Mulai download OrangeFox vendor..."
-        git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b fox_9.0 vendor/orangefox
-        echo "Isi folder vendor sekarang:"
-        ls -la vendor/
+         git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b fox_9.0 vendor/orangefox
+         ls -la vendor/
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-
-
 
     - name: Clone Device Tree
       run: |
