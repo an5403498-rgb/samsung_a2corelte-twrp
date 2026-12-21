@@ -127,7 +127,7 @@ PB_THEME := dark
 PB_MAINTAINER := Aditya
 PB_DEVICE := Samsung A2 Core
 PB_RESOLUTION := portrait_hdpi
-PB_DISABLE_DEFAULT_TREBLE_COMPRESSION := true
+
 
 
 
