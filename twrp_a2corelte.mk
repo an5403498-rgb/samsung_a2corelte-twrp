@@ -21,7 +21,8 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
 # Setup OrangeFox vendor
 ORANGEFOX_VENDOR := vendor/orangefox
 
-$(call inherit-product, $(SRC_TARGET_DIR)/product/omni.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
+
 
 
 
