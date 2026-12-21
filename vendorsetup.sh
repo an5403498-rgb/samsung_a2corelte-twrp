@@ -16,11 +16,12 @@
 
 add_lunch_combo omni_a2corelte-eng
 
-# PitchBlack Recovery
-if [ ! -d vendor/pb ]; then
-  git clone --depth=1 https://github.com/PitchBlackRecovery-PB/vendor_pb.git vendor/pb
+# OrangeFox Recovery
+if [ ! -d vendor/orangefox ]; then
+  git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b R11.1 vendor/orangefox
 fi
-export PITCHBLACK_BUILD=1
+export FOX_BUILD_TYPE=Beta
+
 
 
 
