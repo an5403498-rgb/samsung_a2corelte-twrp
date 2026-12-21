@@ -116,6 +116,14 @@ jobs:
         git clone --depth=1 ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
+      - name: Clone OrangeFox vendor
+        run: |
+          if [ ! -d vendor/orangefox ]; then
+            git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
+          fi
+        working-directory: workspace
+
+
     - name: Clone Common Tree
       if: |
         github.event.inputs.COMMON_TREE_URL != ''
