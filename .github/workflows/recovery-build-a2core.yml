@@ -162,3 +162,8 @@ jobs:
           **Built by:** GitHub Actions
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload Hasil Recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: Recovery-A2-Core
+          path: out/target/product/a2corelte/recovery.img
