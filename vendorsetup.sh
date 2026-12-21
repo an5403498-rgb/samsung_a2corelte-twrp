@@ -17,6 +17,12 @@
 add_lunch_combo omni_a2corelte-eng
 
 # PitchBlack Recovery
+if [ -d vendor/pb ]; then
+  echo "PitchBlack Recovery found"
+else
+  git clone https://github.com/PitchBlackRecovery-PB/vendor_pb.git vendor/pb --depth=1
+fi
 export PITCHBLACK_BUILD=1
+
 
 
