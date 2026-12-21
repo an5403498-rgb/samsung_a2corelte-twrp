@@ -18,7 +18,7 @@ add_lunch_combo omni_a2corelte-eng
 
 # OrangeFox Recovery
 if [ ! -d vendor/orangefox ]; then
-  git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b R11.1 vendor/orangefox
+  git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
 fi
 export FOX_BUILD_TYPE=Beta
 
