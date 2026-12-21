@@ -16,4 +16,7 @@
 
 add_lunch_combo omni_a2corelte-eng
 
+# PitchBlack Recovery
+export PITCHBLACK_BUILD=1
+
 
