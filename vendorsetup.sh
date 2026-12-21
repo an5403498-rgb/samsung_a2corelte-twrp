@@ -18,5 +18,7 @@ add_lunch_combo omni_a2corelte-eng
 
 export PITCHBLACK_BUILD=1
 
+# PitchBlack Recovery
+git clone https://github.com/PitchBlackRecovery-PB/vendor_pb.git vendor/pb
 
 
