@@ -123,9 +123,11 @@ TW_EXTERNAL_STORAGE_PATH := "/external_sd"
 TW_EXTERNAL_STORAGE_MOUNT_POINT := "external_sd"
 
 # ---------------------- PITCHBLACK SETTINGS ----------------------
+# PitchBlack Recovery
 PB_THEME := dark
 PB_MAINTAINER := Aditya
 PB_DEVICE := Samsung A2 Core
 PB_RESOLUTION := portrait_hdpi
+
 
 
