@@ -111,24 +111,18 @@ jobs:
         repo sync -j$(nproc --all) --force-sync --no-clone-bundle
       working-directory: workspace
 
+    - name: Clone SHRP Vendor
+      run: |
+        cd vendor
+          if [ ! -d shrp ]; then
+            git clone --depth=1 https://github.com/SHRP/vendor_shrp.git shrp
+          fi
+        working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
+
     - name: Clone Device Tree
       run: |
         git clone --depth=1 ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-
-    -nama:Klon vendor OrangeFox
-jalankan:|
-  jika [ ! -d vendor/orangefox ]; maka
-    git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-  fi
-direktori kerja:${{ steps.pwd.outputs.workspace-folder }}
-
-    - name: Clone Common Tree
-      if: |
-        github.event.inputs.COMMON_TREE_URL != ''
-        && github.event.inputs.COMMON_PATH != ''
-      run: |
-        git clone --depth=1 ${{ github.event.inputs.COMMON_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.COMMON_PATH }}
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
     - name: Set Swap Space
