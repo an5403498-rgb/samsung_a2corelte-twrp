@@ -122,19 +122,15 @@ TW_INTERNAL_STORAGE_MOUNT_POINT := "sdcard"
 TW_EXTERNAL_STORAGE_PATH := "/external_sd"
 TW_EXTERNAL_STORAGE_MOUNT_POINT := "external_sd"
 
-# OrangeFox Settings
-FOX_BUILD_VERSION := A2-Core-R11.1
-OF_MAINTAINER := Aditya
-OF_DEVICE_NAME := Samsung Galaxy A2 Core
-OF_TARGET_DEVICE := a2corelte
+# SHRP
+SHRP_MAINTAINER := Aditya
+SHRP_DEVICE_CODE := a2corelte
+SHRP_PATH := device/samsung/a2corelte
+SHRP_REC := device/samsung/a2corelte/recovery/root
+SHRP_INTERNAL := /sdcard
+SHRP_EXTERNAL := /external_sd
+SHRP_OTG := /usbdisk
 
-# Layar resolusi A2 Core = 540x960
-OF_SCREEN_RESOLUTION := 540x960
-
-# Fitur yang dibutuhkan
-FOX_REQUIRES_BOOTIMG_HEADER_VERSION := 0
-FOX_USE_NLS := 1
-OF_DISABLE_UPDATE_ZIP := 0
 
 
 
