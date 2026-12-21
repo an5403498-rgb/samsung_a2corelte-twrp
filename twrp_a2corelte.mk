@@ -22,6 +22,7 @@ PRODUCT_MANUFACTURER := samsung
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     persist.sys.usb.config=mtp
 
+$(call inherit-product, vendor/orangefox/config/common.mk)
 
 
 
