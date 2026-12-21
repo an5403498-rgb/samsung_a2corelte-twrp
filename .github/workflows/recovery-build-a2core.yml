@@ -111,9 +111,14 @@ jobs:
         repo sync -j$(nproc --all) --force-sync --no-clone-bundle
       working-directory: workspace
 
-   - name: Clone OrangeFox Vendor
-     run: git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b fox_9.0 vendor/orangefox
-        working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+    - name: Clone OrangeFox Vendor
+      run: |
+        echo "Mulai download OrangeFox vendor..."
+        git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git -b fox_9.0 vendor/orangefox
+        echo "Isi folder vendor sekarang:"
+        ls -la vendor/
+      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
 
 
     - name: Clone Device Tree
