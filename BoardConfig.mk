@@ -131,7 +131,8 @@ FOX_DELETE_ZIP_INSTALLER := 0
 FOX_USE_NLS := 1
 FOX_SCREEN_RESOLUTION := 540x960
 
-
+# Target Product
+TARGET_PRODUCT := omni_a2corelte
 
 
 
