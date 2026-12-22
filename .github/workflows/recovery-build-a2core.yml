@@ -121,7 +121,7 @@ jobs:
         swap-size-gb: 12
 
     - name: Bangun PBRP
-      run:|
+      run: |
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
         export LC_ALL=C
