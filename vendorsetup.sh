@@ -16,11 +16,8 @@
 
 add_lunch_combo omni_a2corelte-eng
 
-# Clone OrangeFox vendor if not exists
-if [ ! -d "vendor/orangefox" ]; then
-  echo "Cloning OrangeFox vendor..."
-  git clone --depth=1 -b fox-9.0 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-fi
+git clone --depth=1 -b main https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
+
 
 
 
