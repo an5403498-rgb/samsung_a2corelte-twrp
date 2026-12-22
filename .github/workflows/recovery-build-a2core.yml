@@ -113,11 +113,9 @@ jobs:
 
     - nama: Vendor Kloning OrangeFox
       jalankan: |
-       cd workspace
-       git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-       ls -la vendor/orangefox/config/
-
-
+        cd workspace
+        git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
+        ls -la vendor/orangefox/config/
 
     - name: Clone Device Tree
       run: |
