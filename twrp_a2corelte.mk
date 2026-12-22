@@ -4,9 +4,6 @@ PRODUCT_RELEASE_NAME := a2corelte
 # Inherit from our custom product configuration
 $(call inherit-product, vendor/omni/config/common.mk)
 
-$(call inherit-product, vendor/orangefox/config/common.mk)
-
-
 PRODUCT_PACKAGES += \
 	charger_res_images \
 	charger
@@ -21,8 +18,6 @@ PRODUCT_MANUFACTURER := samsung
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     persist.sys.usb.config=mtp
 
-# Setup OrangeFox vendor
-ORANGEFOX_VENDOR := vendor/orangefox
 
 
 
