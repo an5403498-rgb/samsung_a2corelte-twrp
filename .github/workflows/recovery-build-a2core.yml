@@ -108,17 +108,8 @@ jobs:
 
     - name: Repo Sync
       run: |
-        repo sync -j$(nproc --all) --force-sync --no-clone-bundle
-      working-directory: workspace
-
-    - name: Bangun PBRP
-      run: |
-        source build/envsetup.sh
-        lunch omni_a2corelte-eng
-        make clean
-        make recoveryimage -j$(nproc --all)
-
-
+        repo sync -j$(nproc --all) --force-sync --no-c
+      
     - name: Clone Device Tree
       run: |
         git clone --depth=1 ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
@@ -128,6 +119,16 @@ jobs:
       uses: pierotofy/set-swap-space@master
       with:
         swap-size-gb: 12
+
+    - name: Bangun PBRP
+      run:|
+        source build/envsetup.sh
+        export ALLOW_MISSING_DEPENDENCIES=true
+        export LC_ALL=C
+        lunch omni_a2corelte-eng
+        make clean
+        make recoveryimage -j$(nproc --all)
+
 
     - name: Switch to Python 2
       run: |
