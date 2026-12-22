@@ -16,10 +16,4 @@
 
 add_lunch_combo omni_a2corelte-eng
 
-git clone --depth=1 -b main https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-
-
-
-
-
 
