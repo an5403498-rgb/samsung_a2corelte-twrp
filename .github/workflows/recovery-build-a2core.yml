@@ -111,11 +111,12 @@ jobs:
         repo sync -j$(nproc --all) --force-sync --no-clone-bundle
       working-directory: workspace
 
-    - name: Kloning Vendor OrangeFox
-      run: |
-        git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-        ls -la vendor/orangefox/config/
-      direktori_kerja: ${{steps.pwd.outputs.workspace-folder}}
+    - nama: Vendor Kloning OrangeFox
+      jalankan: |
+       cd workspace
+       git clone --depth=1 https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
+       ls -la vendor/orangefox/config/
+
 
 
     - name: Clone Device Tree
