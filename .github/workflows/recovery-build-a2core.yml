@@ -111,6 +111,14 @@ jobs:
         repo sync -j$(nproc --all) --force-sync --no-clone-bundle
       working-directory: workspace
 
+    - name: Bangun PBRP
+      run: |
+        source build/envsetup.sh
+        lunch omni_a2corelte-eng
+        make clean
+        make recoveryimage -j$(nproc --all)
+
+
     - name: Clone Device Tree
       run: |
         git clone --depth=1 ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
