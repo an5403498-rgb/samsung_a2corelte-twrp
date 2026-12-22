@@ -116,9 +116,7 @@ jobs:
         git clone --depth=1 
         https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
         ls -la vendor/orangefox/config/
-      working-directory: ${{steps.pwd.outputs.workspace-folder}}
-
-
+      working_directory: ${{steps.pwd.outputs.workspace-folder}}
 
     - name: Clone Device Tree
       run: |
