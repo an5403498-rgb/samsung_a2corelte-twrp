@@ -1,0 +1,26 @@
+# OrangeFox Recovery Common Configuration
+FOX_VERSION_MAJOR := 9
+FOX_VERSION_MINOR := 0
+FOX_VERSION_RELEASE := 0
+
+# Device configuration
+OF_DEVICE_PATH := device/$(TARGET_PRODUCT)
+OF_DEVICE := $(TARGET_PRODUCT)
+
+# Build type
+FOX_BUILD_TYPE := UNOFFICIAL
+
+# System properties
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.orangefox.version=$(FOX_VERSION_MAJOR).$(FOX_VERSION_MINOR).$(FOX_VERSION_RELEASE)
+
+# LZMA compression
+OF_USE_LZMA_COMPRESSION := 1
+
+# TWRP flags
+TW_NO_REBOOT_BOOTLOADER := false
+TW_HAS_DOWNLOAD_MODE := true
+TW_INCLUDE_CRYPTO := false
+TW_INCLUDE_CRYPTO_FBE := false
+TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_INPUT_BLACKLIST := "hbtp_vm"
