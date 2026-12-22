@@ -113,10 +113,10 @@ jobs:
 
     - name: Kloning Vendor OrangeFox
       run: |
-     git clone --depth=1 
-     https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
-     ls -la vendor/orangefox/config/
-   working-directory: ${{steps.pwd.outputs.workspace-folder}}
+        git clone --depth=1 
+        https://gitlab.com/OrangeFox/vendor/recovery.git vendor/orangefox
+        ls -la vendor/orangefox/config/
+      working-directory: ${{steps.pwd.outputs.workspace-folder}}
 
 
 
