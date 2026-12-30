@@ -1,44 +1,38 @@
-name: Recovery Build (A2 Core)
+name: Batik Recovery Build (A2 Core)
 
 on:
   workflow_dispatch:
     inputs:
       MANIFEST_URL:
-        description: 'TWRP Manifest URL'
+        description: 'Manifest URL'
         required: true
         default: 'https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni'
       MANIFEST_BRANCH:
-        description: 'Manifest Branch (use twrp-9.0 for A2 Core)'
+        description: 'Manifest Branch'
         required: true
         default: 'twrp-9.0'
       DEVICE_TREE_URL:
-        description: 'Your Device Tree URL'
+        description: 'Device Tree URL'
         required: true
-        default: 'https://github.com/yolinuxman-design/samsung_a2corelte-twrp'
+        default: 'https://github.com/an5403498-rgb/samsung_a2corelte-twrp'
       DEVICE_TREE_BRANCH:
         description: 'Device Tree Branch'
         required: true
-        default: 'main'
+        default: 'twrp-9.0'
       DEVICE_PATH:
-        description: 'Device Path inside source'
+        description: 'Device Path'
         required: true
         default: 'device/samsung/a2corelte'
-      COMMON_TREE_URL:
-        description: 'Common Tree URL (leave blank if none)'
-        required: false
-      COMMON_PATH:
-        description: 'Common Path (leave blank if none)'
-        required: false
       DEVICE_NAME:
-        description: 'Device Codename'
+        description: 'Codename'
         required: true
         default: 'a2corelte'
       MAKEFILE_NAME:
-        description: 'Lunch Makefile Name'
+        description: 'Makefile'
         required: true
-        default: 'omni_a2corelte'
+        default: 'batik_a2corelte'
       BUILD_TARGET:
-        description: 'Build Target'
+        description: 'Target'
         required: true
         default: 'recovery'
 
@@ -48,123 +42,94 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: write
+
     steps:
-    - name: Display Run Parameters
-      run: |
-        echo "::group::Build Parameters"
-        echo "Manifest URL: ${{ github.event.inputs.MANIFEST_URL }}"
-        echo "Manifest Branch: ${{ github.event.inputs.MANIFEST_BRANCH }}"
-        echo "Device Tree: ${{ github.event.inputs.DEVICE_TREE_URL }}"
-        echo "Device Tree Branch: ${{ github.event.inputs.DEVICE_TREE_BRANCH }}"
-        echo "Device Path: ${{ github.event.inputs.DEVICE_PATH }}"
-        echo "Device Name: ${{ github.event.inputs.DEVICE_NAME }}"
-        echo "Makefile: ${{ github.event.inputs.MAKEFILE_NAME }}"
-        echo "Build Target: ${{ github.event.inputs.BUILD_TARGET }}.img"
-        echo "::endgroup::"
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Check Out
-      uses: actions/checkout@v4
+      - name: Cleanup
+        uses: rokibhasansagar/slimhub_actions@main
 
-    - name: Cleanup Workspace
-      uses: rokibhasansagar/slimhub_actions@main
+      - name: Install Deps
+        run: |
+          sudo apt-get update
+          DEBIAN_FRONTEND=noninteractive sudo apt-get install -yq \
+            linux-modules-extra-$(uname -r) \
+            gperf gcc-multilib gcc-10-multilib g++-multilib g++-10-multilib \
+            libc6-dev lib32ncurses5-dev x11proto-core-dev libx11-dev tree \
+            lib32z-dev libgl1-mesa-dev libxml2-utils xsltproc bc ccache \
+            lib32readline-dev lib32z1-dev liblz4-tool libncurses5-dev \
+            libsdl1.2-dev libwxgtk3.0-gtk3-dev libxml2 lzop pngcrush \
+            schedtool squashfs-tools imagemagick libbz2-dev lzma ncftp \
+            qemu-user-static libstdc++-10-dev libncurses5 python3 tar
 
-    - name: Prepare Build Environment
-      run: |
-        sudo apt-get update
-        DEBIAN_FRONTEND=noninteractive sudo apt-get install -yq             linux-modules-extra-$(uname -r)             gperf gcc-multilib gcc-10-multilib g++-multilib g++-10-multilib             libc6-dev lib32ncurses5-dev x11proto-core-dev libx11-dev tree lib32z-dev libgl1-mesa-dev libxml2-utils             xsltproc bc ccache lib32readline-dev lib32z1-dev liblz4-tool libncurses5-dev libsdl1.2-dev             libwxgtk3.0-gtk3-dev libxml2 lzop pngcrush schedtool squashfs-tools             imagemagick libbz2-dev lzma ncftp qemu-user-static libstdc++-10-dev libncurses5 python3 tar
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '11'
 
-    - name: Install OpenJDK 11
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'zulu'
-        java-version: '11'
+      - name: Git Config
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
 
-    - name: Setup SSH Keys
-      if: |
-        startsWith(github.event.inputs.MANIFEST_URL, 'git@github.com') ||
-        startsWith(github.event.inputs.DEVICE_TREE_URL, 'git@github.com') ||
-        startsWith(github.event.inputs.COMMON_TREE_URL, 'git@github.com')
-      uses: webfactory/ssh-agent@v0.9.0
-      with:
-        ssh-private-key: |
-          ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Repo
+        run: |
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          sudo ln -sf ~/bin/repo /usr/local/bin/repo
 
-    - name: Install Repo Tool
-      run: |
-        mkdir -p ~/bin
-        curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
-        chmod a+x ~/bin/repo
-        sudo ln -sf ~/bin/repo /usr/local/bin/repo
+      - name: Repo Init
+        run: |
+          mkdir -p workspace
+          cd workspace
+          repo init --depth=1 \
+            -u ${{ github.event.inputs.MANIFEST_URL }} \
+            -b ${{ github.event.inputs.MANIFEST_BRANCH }}
 
-    - name: Initialize Repo
-      id: pwd
-      run: |
-        mkdir -p workspace
-        cd workspace
-        echo "workspace-folder=$(pwd)" >> $GITHUB_OUTPUT
-        git config --global user.name "github-actions"
-        git config --global user.email "github-actions@github.com"
-        repo init --depth=1 -u ${{ github.event.inputs.MANIFEST_URL }} -b ${{ github.event.inputs.MANIFEST_BRANCH }}
+      - name: Repo Sync
+        run: |
+          cd workspace
+          repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
-    - name: Repo Sync
-      run: |
-        repo sync -j$(nproc --all) --force-sync --no-c
-      
-    - name: Clone Device Tree
-      run: |
-        git clone --depth=1 ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+      - name: Clone DT
+        run: |
+          cd workspace
+          rm -rf ./${{ github.event.inputs.DEVICE_PATH }}
+          git clone --depth=1 \
+            ${{ github.event.inputs.DEVICE_TREE_URL }} \
+            -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} \
+            ./${{ github.event.inputs.DEVICE_PATH }}
 
-    - name: Set Swap Space
-      uses: pierotofy/set-swap-space@master
-      with:
-        swap-size-gb: 12
+      - name: Swap
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 12
 
-    - name: Bangun PBRP
-      run: |
-        source build/envsetup.sh
-        export ALLOW_MISSING_DEPENDENCIES=true
-        export LC_ALL=C
-        lunch omni_a2corelte-eng
-        make clean
-        make recoveryimage -j$(nproc --all)
+      - name: Build Batik
+        run: |
+          cd workspace
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          lunch ${{ github.event.inputs.MAKEFILE_NAME }}-eng
+          make clean
+          make ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
 
-
-    - name: Switch to Python 2
-      run: |
-        sudo apt-get install -y python2
-        sudo rm -f /usr/bin/python
-        sudo ln -s /usr/bin/python2 /usr/bin/python
-      continue-on-error: true
-
-    - name: Build Recovery
-      run: |
-        source build/envsetup.sh
-        export ALLOW_MISSING_DEPENDENCIES=true
-        export LC_ALL=C
-        lunch ${{ github.event.inputs.MAKEFILE_NAME }}-eng
-        make clean
-        make ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-
-    - name: Upload to Release
-      uses: softprops/action-gh-release@v2
-      with:
-        files: |
-          workspace/out/target/product/${{ github.event.inputs.DEVICE_NAME }}/${{ github.event.inputs.BUILD_TARGET }}.img
-          workspace/out/target/product/${{ github.event.inputs.DEVICE_NAME }}/*.zip
-          workspace/out/target/product/${{ github.event.inputs.DEVICE_NAME }}/*vendor*.img
-        name: ${{ github.event.inputs.DEVICE_NAME }}-${{ github.run_id }}
-        tag_name: ${{ github.run_id }}
-        body: |
-          **Device:** ${{ github.event.inputs.DEVICE_NAME }}
-          **Manifest:** ${{ github.event.inputs.MANIFEST_BRANCH }}
-          **Target:** ${{ github.event.inputs.BUILD_TARGET }}.img
-          **Built by:** GitHub Actions
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upload Hasil Recovery
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Recovery-A2-Core
-          path: out/target/product/a2corelte/recovery.img
+          name: Batik-A2-Core
+          path: workspace/out/target/product/a2corelte/recovery.img
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Batik-a2corelte-${{ github.run_id }}
+          tag_name: ${{ github.run_id }}
+          files: |
+            workspace/out/target/product/a2corelte/recovery.img
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
