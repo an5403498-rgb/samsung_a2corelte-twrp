@@ -1,0 +1,116 @@
+name: PBRP Direct Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      MANIFEST_BRANCH:
+        description: 'PBRP Manifest Branch'
+        required: true
+        default: 'android-9.0'
+      DEVICE_TREE:
+        description: 'Device Tree URL'
+        required: true
+        default: 'https://github.com/an5403498-rgb/samsung_a2corelte-twrp.git'
+      DEVICE_TREE_BRANCH:
+        description: 'Device Tree Branch'
+        required: true
+        default: 'twrp-9.0'
+      DEVICE_NAME:
+        description: 'Device Name'
+        required: true
+        default: 'a2corelte'
+      DEVICE_PATH:
+        description: 'Device Path'
+        required: true
+        default: 'device/samsung/a2corelte'
+      BUILD_TARGET:
+        description: 'Build Target'
+        required: true
+        default: 'pbrp'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/pitchblackrecoveryproject/pbrp-build-env:latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Build Environment
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends \
+            git repo gnupg flex bison gperf build-essential zip curl zlib1g-dev \
+            gcc-multilib g++-multilib libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
+            libx11-dev lib32z-dev ccache libgl1-mesa-dev libxml2-utils xsltproc unzip \
+            python3 python3-pip lz4 zip unzip
+
+      - name: Initialize PBRP Repo
+        run: |
+          mkdir -p ~/pbrp
+          cd ~/pbrp
+          repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
+            -b ${{ inputs.MANIFEST_BRANCH }} \
+            --depth=1
+          repo sync -c --force-sync --no-tags -j$(nproc)
+
+      - name: Clone Device Tree
+        run: |
+          cd ~/pbrp
+          mkdir -p $(dirname ${{ inputs.DEVICE_PATH }})
+          git clone -b ${{ inputs.DEVICE_TREE_BRANCH }} \
+            ${{ inputs.DEVICE_TREE }} \
+            ${{ inputs.DEVICE_PATH }}
+
+      - name: Fix Device Tree for PBRP
+        run: |
+          cd ~/pbrp/${{ inputs.DEVICE_PATH }}
+
+          # Backup original
+          cp AndroidProducts.mk AndroidProducts.mk.bak 2>/dev/null || true
+          cp omni_${{ inputs.DEVICE_NAME }}.mk omni_${{ inputs.DEVICE_NAME }}.mk.bak 2>/dev/null || true
+          cp twrp_${{ inputs.DEVICE_NAME }}.mk twrp_${{ inputs.DEVICE_NAME }}.mk.bak 2>/dev/null || true
+
+          # Patch omni product if exists
+          if [ -f omni_${{ inputs.DEVICE_NAME }}.mk ]; then
+            sed -i 's|vendor/omni/config/common.mk|vendor/pb/config/common.mk|g' omni_${{ inputs.DEVICE_NAME }}.mk
+          fi
+
+          # Patch twrp product if exists
+          if [ -f twrp_${{ inputs.DEVICE_NAME }}.mk ]; then
+            sed -i 's|vendor/omni/config/common.mk|vendor/pb/config/common.mk|g' twrp_${{ inputs.DEVICE_NAME }}.mk
+          fi
+
+          # Also patch any other mk files
+          for f in *.mk; do
+            sed -i 's|vendor/omni/config/common.mk|vendor/pb/config/common.mk|g' "$f"
+          done
+
+          echo "Device tree patched for PBRP"
+          ls -la
+
+      - name: Setup Build
+        run: |
+          cd ~/pbrp
+          source build/envsetup.sh
+          source .build/envsetup.sh
+          lunch omni_${{ inputs.DEVICE_NAME }}-eng
+
+      - name: Build PBRP
+        run: |
+          cd ~/pbrp
+          source build/envsetup.sh
+          source .build/envsetup.sh
+          lunch omni_${{ inputs.DEVICE_NAME }}-eng
+          mka ${{ inputs.BUILD_TARGET }} -j$(nproc)
+
+      - name: Upload Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PBRP-${{ inputs.DEVICE_NAME }}
+          path: |
+            ~/pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/recovery.img
+            ~/pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/*.zip
+            ~/pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/*.tar
