@@ -1,4 +1,4 @@
-name: PBRP Direct Build
+name: PBRP Direct v2
 
 on:
   workflow_dispatch:
@@ -7,6 +7,10 @@ on:
         description: 'PBRP Manifest Branch'
         required: true
         default: 'android-8.1'
+      MANIFEST_FILE:
+        description: 'Manifest File'
+        required: true
+        default: 'default.xml'
       DEVICE_TREE:
         description: 'Device Tree URL'
         required: true
@@ -16,7 +20,7 @@ on:
         required: true
         default: 'twrp-9.0'
       DEVICE_NAME:
-        description: 'Device Name'
+        description: 'Device Codename'
         required: true
         default: 'a2corelte'
       DEVICE_PATH:
@@ -34,70 +38,150 @@ on:
 
 jobs:
   build:
+    name: Build PBRP Direct
     runs-on: ubuntu-22.04
 
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      WORKSPACE: ${{ github.workspace }}/pbrp
+
     steps:
-      - name: Checkout
+      - name: Checkout Workflow Repo
         uses: actions/checkout@v4
+
+      - name: Setup Swap
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 24
 
       - name: Install Deps
         run: |
           sudo apt update
-          sudo apt install -y git repo gnupg flex bison gperf build-essential \
-            zip curl zlib1g-dev gcc-multilib g++-multilib libc6-dev-i386 \
-            lib32ncurses5-dev x11proto-core-dev libx11-dev lib32z1-dev \
-            ccache libgl1-mesa-dev libxml2-utils xsltproc unzip lz4 \
-            python3 python3-pip rsync
+          sudo apt install -y --no-install-recommends \
+            git repo gnupg flex bison gperf build-essential \
+            zip curl zlib1g-dev gcc-multilib g++-multilib \
+            libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
+            libx11-dev lib32z1-dev ccache libgl1-mesa-dev \
+            libxml2-utils xsltproc unzip lz4 rsync python3 python3-pip
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git config --global color.ui false
+
+      - name: Check Manifest Refs
+        run: |
+          echo "=== manifest_pb refs ==="
+          git ls-remote --heads https://github.com/PitchBlackRecoveryProject/manifest_pb.git | grep -E "android-8.1|android-9.0|android-12.1" || true
+
+          echo "=== clone manifest ==="
+          rm -rf manifest_check
+          git clone --depth 1 -b ${{ inputs.MANIFEST_BRANCH }} \
+            https://github.com/PitchBlackRecoveryProject/manifest_pb.git manifest_check
+
+          echo "=== manifest files ==="
+          ls -la manifest_check
+
+          echo "=== xml files ==="
+          find manifest_check -maxdepth 2 -type f -name "*.xml"
+
+          echo "=== selected manifest ==="
+          ls -la manifest_check/${{ inputs.MANIFEST_FILE }}
+
+          echo "=== grep frameworks_base ==="
+          grep -RIn "frameworks_base\|android-8.1\|android-9.0" manifest_check || true
 
       - name: Init PBRP
         run: |
-          mkdir -p pbrp
-          cd pbrp
-          repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
-            -b ${{ inputs.MANIFEST_BRANCH }}
-          repo sync -c --force-sync --no-tags -j$(nproc)
+          mkdir -p "$WORKSPACE"
+          cd "$WORKSPACE"
 
-      - name: Clone DT
+          echo "=== repo init ==="
+          repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
+            -b ${{ inputs.MANIFEST_BRANCH }} \
+            -m ${{ inputs.MANIFEST_FILE }} \
+            --no-repo-verify
+
+          echo "=== manifest after init ==="
+          ls -la .repo/manifests
+          cat .repo/manifests/${{ inputs.MANIFEST_FILE }} || true
+
+      - name: Sync PBRP
         run: |
-          cd pbrp
-          mkdir -p $(dirname ${{ inputs.DEVICE_PATH }})
+          cd "$WORKSPACE"
+          echo "=== sync start ==="
+          repo sync -c --force-sync --no-tags -j4
+          echo "=== sync done ==="
+
+      - name: Clone Device Tree
+        run: |
+          cd "$WORKSPACE"
+          mkdir -p "$(dirname "${{ inputs.DEVICE_PATH }}")"
+
           git clone -b ${{ inputs.DEVICE_TREE_BRANCH }} \
             ${{ inputs.DEVICE_TREE }} \
             ${{ inputs.DEVICE_PATH }}
 
-      - name: Show Source
+          echo "=== DT ==="
+          ls -la "${{ inputs.DEVICE_PATH }}"
+
+      - name: Inspect Source
         if: always()
         run: |
-          cd pbrp
+          cd "$WORKSPACE"
+
           echo "=== ROOT ==="
           ls -la
+
           echo "=== VENDOR ==="
           ls -la vendor || true
+
           echo "=== VENDOR/PB ==="
           ls -la vendor/pb || true
+
           echo "=== BOOTSTRAP ==="
           ls -la vendor/pb/bootstrap || true
-          echo "=== DT ==="
-          ls -la ${{ inputs.DEVICE_PATH }}
-          echo "=== ANDROID PRODUCTS ==="
-          cat ${{ inputs.DEVICE_PATH }}/AndroidProducts.mk || true
-          echo "=== GREP ==="
-          grep -RIn "vendor/omni\|vendor/pb\|pbrp" ${{ inputs.DEVICE_PATH }} || true
 
-      - name: Build
+          echo "=== FIND PB ==="
+          find . -maxdepth 5 -type d -iname "*pb*" 2>/dev/null || true
+
+          echo "=== FIND BOOTSTRAP ==="
+          find . -maxdepth 6 -type d -iname "*bootstrap*" 2>/dev/null || true
+
+          echo "=== DT FILES ==="
+          ls -la "${{ inputs.DEVICE_PATH }}"
+
+          echo "=== AndroidProducts ==="
+          cat "${{ inputs.DEVICE_PATH }}/AndroidProducts.mk" || true
+
+          echo "=== GREP DT ==="
+          grep -RIn "vendor/omni\|vendor/pb\|pbrp\|PRODUCT_NAME\|PRODUCT_DEVICE" "${{ inputs.DEVICE_PATH }}" || true
+
+      - name: Build PBRP
+        if: success()
         run: |
-          cd pbrp
-          source build/envsetup.sh
-          source .build/envsetup.sh
-          lunch ${{ inputs.LUNCH_TARGET }}
-          mka ${{ inputs.BUILD_TARGET }} -j$(nproc)
+          cd "$WORKSPACE"
 
-      - name: Upload
+          echo "=== envsetup ==="
+          source build/envsetup.sh
+
+          if [ -f .build/envsetup.sh ]; then
+            source .build/envsetup.sh
+          fi
+
+          echo "=== lunch ==="
+          lunch ${{ inputs.LUNCH_TARGET }}
+
+          echo "=== build ==="
+          mka ${{ inputs.BUILD_TARGET }} -j4
+
+      - name: Upload Artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: PBRP-${{ inputs.DEVICE_NAME }}
+          name: PBRP-${{ inputs.DEVICE_NAME }}-${{ github.run_id }}
           path: |
-            pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/recovery.img
-            pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/*.tar
-            pbrp/out/target/product/${{ inputs.DEVICE_NAME }}/*.zip
+            ${{ env.WORKSPACE }}/out/target/product/${{ inputs.DEVICE_NAME }}/recovery.img
+            ${{ env.WORKSPACE }}/out/target/product/${{ inputs.DEVICE_NAME }}/*.tar
+            ${{ env.WORKSPACE }}/out/target/product/${{ inputs.DEVICE_NAME }}/*.zip
